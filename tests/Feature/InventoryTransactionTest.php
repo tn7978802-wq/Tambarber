@@ -39,6 +39,53 @@ class InventoryTransactionTest extends TestCase
         $this->assertSame(['MAC-001', 'MAC-002'], $transaction->items->first()->serial_numbers);
     }
 
+    public function test_continue_import_saves_the_transaction_and_returns_to_import_form(): void
+    {
+        $user = User::factory()->create(['admin_role' => User::ROLE_ADMIN]);
+        $product = $this->makeProduct(3);
+        $supplier = Supplier::create(['name' => 'Nhà cung cấp kiểm thử']);
+
+        $response = $this->actingAs($user)->post(route('admin.transactions.store'), [
+            'type' => InventoryTransaction::TYPE_IMPORT,
+            'submit_action' => 'continue',
+            'supplier_id' => $supplier->id,
+            'transaction_date' => now()->toDateString(),
+            'items' => [[
+                'product_id' => $product->id,
+                'quantity' => 2,
+            ]],
+        ]);
+
+        $transaction = InventoryTransaction::firstOrFail();
+        $response->assertRedirect(route('admin.transactions.create', 'import'));
+        $response->assertSessionHas('success', "Đã lưu phiếu {$transaction->transaction_code} và cập nhật tồn kho. Bạn có thể tạo tiếp phiếu mới.");
+        $this->assertSame(5.0, (float) $product->fresh()->stock_quantity);
+        $this->assertDatabaseHas('inventory_transactions', ['id' => $transaction->id]);
+    }
+
+    public function test_continue_export_saves_the_transaction_and_returns_to_export_form(): void
+    {
+        $user = User::factory()->create(['admin_role' => User::ROLE_ADMIN]);
+        $product = $this->makeProduct(3);
+        $project = Project::create(['name' => 'Dự án kiểm thử']);
+
+        $response = $this->actingAs($user)->post(route('admin.transactions.store'), [
+            'type' => InventoryTransaction::TYPE_EXPORT,
+            'submit_action' => 'continue',
+            'project_id' => $project->id,
+            'transaction_date' => now()->toDateString(),
+            'items' => [[
+                'product_id' => $product->id,
+                'quantity' => 2,
+            ]],
+        ]);
+
+        $response->assertRedirect(route('admin.transactions.create', 'export'));
+        $response->assertSessionHas('success');
+        $this->assertSame(1.0, (float) $product->fresh()->stock_quantity);
+        $this->assertDatabaseCount('inventory_transactions', 1);
+    }
+
     public function test_export_that_exceeds_stock_is_rejected_without_writing_a_transaction(): void
     {
         $user = User::factory()->create(['admin_role' => User::ROLE_ADMIN]);

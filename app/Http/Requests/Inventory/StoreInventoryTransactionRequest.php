@@ -54,6 +54,7 @@ class StoreInventoryTransactionRequest extends FormRequest
             'project_id' => ['required_if:type,export', 'nullable', 'integer', 'exists:projects,id'],
             'transaction_date' => ['required', 'date'],
             'note' => ['nullable', 'string', 'max:5000'],
+            'submit_action' => ['nullable', Rule::in(['continue'])],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*' => ['required', 'array'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],

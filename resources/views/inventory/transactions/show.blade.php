@@ -9,7 +9,14 @@
             <p class="mt-3 text-sm font-semibold uppercase tracking-wide text-blue-800">{{ ['import' => 'Phiếu nhập kho', 'export' => 'Phiếu xuất kho thi công', 'adjustment' => 'Phiếu kiểm kê / điều chỉnh'][$transaction->type] }}</p>
             <h1 class="mt-1 font-mono text-2xl font-bold text-slate-950">{{ $transaction->transaction_code }}</h1>
         </div>
-        <a href="{{ route('admin.transactions.print', $transaction) }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">In phiếu</a>
+        <div class="flex flex-wrap gap-2">
+            @if ($transaction->type === 'import')
+                <a href="{{ route('admin.transactions.create', 'import') }}" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">＋ Nhập kho tiếp</a>
+            @elseif ($transaction->type === 'export')
+                <a href="{{ route('admin.transactions.create', 'export') }}" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">＋ Xuất kho tiếp</a>
+            @endif
+            <a href="{{ route('admin.transactions.print', $transaction) }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">In phiếu</a>
+        </div>
     </div>
     <section class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-3">
         <div><p class="text-xs font-medium uppercase tracking-wide text-slate-500">Dự án / Nhà cung cấp</p><p class="mt-1 font-semibold text-slate-900">{{ $transaction->project_or_supplier_name }}</p></div>

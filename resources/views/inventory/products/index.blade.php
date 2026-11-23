@@ -7,7 +7,7 @@
         <div>
             <p class="text-sm font-semibold text-blue-800">DANH MỤC KHO</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Vật tư &amp; thiết bị</h1>
-            <p class="mt-1 text-sm text-slate-500">Tìm theo SKU, tên thiết bị hoặc hãng; tồn kho chỉ thay đổi qua phiếu giao dịch.</p>
+            <p class="mt-1 text-sm text-slate-500">Tìm theo SN, tên thiết bị hoặc hãng; tồn kho chỉ thay đổi qua phiếu giao dịch.</p>
         </div>
         <div class="flex gap-2">
             <button type="submit" form="product-export-form" id="product-export-button" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
@@ -18,7 +18,7 @@
     </div>
 
     <form method="GET" class="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[1fr_240px_auto_auto]">
-        <input name="q" value="{{ request('q') }}" placeholder="Tìm SKU, tên hoặc hãng..." class="rounded-lg border-slate-300 text-sm focus:border-blue-700 focus:ring-blue-700">
+        <input name="q" value="{{ request('q') }}" placeholder="Tìm SN, tên hoặc hãng..." class="rounded-lg border-slate-300 text-sm focus:border-blue-700 focus:ring-blue-700">
         <select name="category_id" class="rounded-lg border-slate-300 text-sm focus:border-blue-700 focus:ring-blue-700">
             <option value="">Tất cả danh mục</option>
             @foreach ($categories as $category)
@@ -40,7 +40,7 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[980px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                    <tr><th class="px-5 py-3"><input id="select-all-products" type="checkbox" aria-label="Chọn tất cả vật tư trên trang" class="rounded border-slate-300 text-blue-800 focus:ring-blue-700"></th><th class="px-5 py-3">Ảnh</th><th class="px-5 py-3">Mã SKU</th><th class="px-5 py-3">Vật tư</th><th class="px-5 py-3">Danh mục / Hãng</th><th class="px-5 py-3">Vị trí</th><th class="px-5 py-3 text-right">Tồn kho</th><th class="px-5 py-3">Trạng thái</th></tr>
+                    <tr><th class="px-5 py-3"><input id="select-all-products" type="checkbox" aria-label="Chọn tất cả vật tư trên trang" class="rounded border-slate-300 text-blue-800 focus:ring-blue-700"></th><th class="px-5 py-3">Ảnh</th><th class="px-5 py-3">Mã SN</th><th class="px-5 py-3">Vật tư</th><th class="px-5 py-3">Danh mục / Hãng</th><th class="px-5 py-3">Vị trí</th><th class="px-5 py-3 text-right">Tồn kho</th><th class="px-5 py-3">Trạng thái</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($products as $product)

@@ -114,7 +114,12 @@
                 </div>
             </template>
             <div class="border-t border-slate-200 bg-slate-50 px-5 py-4 text-right">
-                <button class="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Lưu phiếu và cập nhật tồn kho</button>
+                <div class="flex flex-wrap justify-end gap-3">
+                    <button type="submit" class="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">Lưu phiếu và cập nhật tồn kho</button>
+                    @if (in_array($type, ['import', 'export'], true))
+                        <button type="submit" name="submit_action" value="continue" class="rounded-lg border border-blue-900 bg-white px-5 py-2.5 text-sm font-semibold text-blue-900 hover:bg-blue-50">Lưu &amp; Tạo phiếu tiếp</button>
+                    @endif
+                </div>
             </div>
         </section>
     </form>

@@ -68,7 +68,9 @@ demo đang được tham chiếu bởi phiếu khác để bảo toàn lịch s�
 - Cảnh báo sắp hết hàng khi tồn hiện tại nhỏ hơn hoặc bằng định mức.
 - Giao dịch lưu danh sách serial/MAC dưới dạng JSON.
 - Xuất CSV tại `/admin/exports/products.csv` và `/admin/exports/transactions.csv`.
-- Phiếu giao dịch có bản in khổ A4/A5; nội dung có thể chỉnh tạm thời trước khi in.
+- Phiếu nhập kho có mẫu in hành chính riêng; các phiếu giao dịch hỗ trợ khổ A4/A5
+  và có thể chỉnh nội dung tạm thời trước khi in.
+- Có thể lưu phiếu nhập/xuất rồi quay lại ngay form cùng loại để tạo phiếu tiếp.
 
 ## Lưu ý nâng cấp từ phiên bản barbershop
 

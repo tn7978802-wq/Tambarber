@@ -6,8 +6,8 @@
     <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="text-sm font-semibold text-blue-800">TỔNG QUAN</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Kho vật tư mạng &amp; CCTV</h1>
-            <p class="mt-1 text-sm text-slate-500">Tình hình tồn kho và luân chuyển vật tư.</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Kho vật tư mạng CTY Nam Tiến</h1>
+            <p class="mt-1 text-sm text-slate-500">Tình hình tồn kho và quản lý các mặt hàng</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.transactions.create', 'import') }}" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">＋ Nhập kho</a>
@@ -17,7 +17,7 @@
 
     <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['Tổng mã vật tư', number_format($totalProducts), 'SKU đang được quản lý', 'text-blue-800'],
+            ['Tổng mã vật tư', number_format($totalProducts), 'SN đang được quản lý', 'text-blue-800'],
             ['Tổng số lượng tồn', number_format((float) $totalStockQuantity, 3), 'Tổng số lượng theo đơn vị', 'text-slate-900'],
             ['Cảnh báo dưới định mức', number_format($lowStockCount), 'Cần kiểm tra và bổ sung', 'text-amber-700'],
             ['Phiếu trong tháng', number_format($monthlyImportCount + $monthlyExportCount), number_format($monthlyImportCount) . ' nhập · ' . number_format($monthlyExportCount) . ' xuất', 'text-emerald-700'],

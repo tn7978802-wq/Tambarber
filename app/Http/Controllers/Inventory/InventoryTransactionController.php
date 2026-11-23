@@ -138,6 +138,13 @@ class InventoryTransactionController extends Controller
             return $transaction;
         }, 3);
 
+        if (($data['submit_action'] ?? null) === 'continue') {
+            $message = "Đã lưu phiếu {$transaction->transaction_code} và cập nhật tồn kho. Bạn có thể tạo tiếp phiếu mới.";
+
+            return redirect()->route('admin.transactions.create', $transaction->type)
+                ->with('success', $message);
+        }
+
         return redirect()->route('admin.transactions.show', $transaction)
             ->with('success', 'Đã lưu phiếu và cập nhật tồn kho.');
     }
