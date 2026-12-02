@@ -4,30 +4,37 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\UserAccountRequest;
+use App\Http\Responses\LoadMoreResponse;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $query = trim((string) $request->query('q', ''));
+        $accounts = User::query()
+            ->withCount('inventoryTransactions')
+            ->when($query !== '', function ($builder) use ($query): void {
+                $builder->where(function ($builder) use ($query): void {
+                    $builder->where('fullname', 'like', "%{$query}%")
+                        ->orWhere('email', 'like', "%{$query}%")
+                        ->orWhere('phone', 'like', "%{$query}%");
+                });
+            })
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return LoadMoreResponse::fromPaginator($accounts, 'inventory.accounts._rows', compact('accounts'));
+        }
 
         return view('inventory.accounts.index', [
-            'accounts' => User::query()
-                ->withCount('inventoryTransactions')
-                ->when($query !== '', function ($builder) use ($query): void {
-                    $builder->where(function ($builder) use ($query): void {
-                        $builder->where('fullname', 'like', "%{$query}%")
-                            ->orWhere('email', 'like', "%{$query}%")
-                            ->orWhere('phone', 'like', "%{$query}%");
-                    });
-                })
-                ->orderByDesc('id')
-                ->paginate(20)
-                ->withQueryString(),
+            'accounts' => $accounts,
             'query' => $query,
         ]);
     }

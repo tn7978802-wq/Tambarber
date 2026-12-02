@@ -53,6 +53,14 @@ class InventoryPagesTest extends TestCase
 
         $this->actingAs($staff);
 
+        $this->assertFileExists(public_path('images/logo-nam-tien.jpg'));
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('images/logo-nam-tien.jpg');
+        $this->get('/tai-khoan')
+            ->assertOk()
+            ->assertSee('images/logo-nam-tien.jpg');
+
         foreach ([
             '/admin',
             '/admin/products',
@@ -65,6 +73,28 @@ class InventoryPagesTest extends TestCase
         ] as $uri) {
             $this->get($uri)->assertOk();
         }
+        $this->get('/admin/products')
+            ->assertOk()
+            ->assertSee('Đang hiển thị 1 / 1 vật tư')
+            ->assertSee('Xem thêm');
+        $this->get('/admin/transactions')
+            ->assertOk()
+            ->assertSee('Đang hiển thị 1 / 1 phiếu')
+            ->assertSee('Xem thêm');
+
+        $adjustmentUrl = route('admin.transactions.create', 'adjustment');
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('＋ Kiểm kê')
+            ->assertSee($adjustmentUrl);
+        $this->get('/admin/transactions')
+            ->assertOk()
+            ->assertSee('＋ Kiểm kê')
+            ->assertSee($adjustmentUrl);
+        $this->get($adjustmentUrl)
+            ->assertOk()
+            ->assertSee('Kiểm kê / điều chỉnh')
+            ->assertSee('Nhập số dương để tăng tồn, số âm để giảm tồn.');
 
         $this->get('/admin/transactions/create/import')
             ->assertOk()
@@ -93,6 +123,7 @@ class InventoryPagesTest extends TestCase
 
         $this->get(route('admin.transactions.print', $transaction))
             ->assertOk()
+            ->assertSee('images/logo-nam-tien.jpg')
             ->assertSee('Chỉnh sửa nội dung phiếu')
             ->assertSee('contenteditable', false)
             ->assertSee('paper-a5')
@@ -110,8 +141,22 @@ class InventoryPagesTest extends TestCase
 
         $this->get(route('admin.transactions.print', $exportTransaction))
             ->assertOk()
+            ->assertSee('images/logo-nam-tien.jpg')
             ->assertSee('Phiếu xuất kho / bàn giao')
             ->assertSee('Phiếu bàn giao vật tư');
+
+        $adjustmentTransaction = InventoryTransaction::create([
+            'transaction_code' => 'KK-TEST0001',
+            'type' => InventoryTransaction::TYPE_ADJUSTMENT,
+            'project_or_supplier_name' => 'Kiểm kê định kỳ',
+            'user_id' => $staff->id,
+            'transaction_date' => now(),
+            'status' => 'completed',
+        ]);
+        $this->get(route('admin.transactions.print', $adjustmentTransaction))
+            ->assertOk()
+            ->assertSee('images/logo-nam-tien.jpg')
+            ->assertSee('Phiếu kiểm kê / điều chỉnh');
 
         $inventoryCsv = $this->get(route('admin.exports.products'));
         $inventoryCsv->assertOk()->assertDownload();

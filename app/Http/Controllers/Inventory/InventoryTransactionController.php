@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\StoreInventoryTransactionRequest;
+use App\Http\Responses\LoadMoreResponse;
 use App\Models\InventoryTransaction;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\Supplier;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class InventoryTransactionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $type = $request->query('type');
         $transactions = InventoryTransaction::with('user')
@@ -41,6 +43,10 @@ class InventoryTransactionController extends Controller
             ->latest('transaction_date')
             ->paginate(20)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return LoadMoreResponse::fromPaginator($transactions, 'inventory.transactions._rows', compact('transactions'));
+        }
 
         return view('inventory.transactions.index', compact('transactions', 'type'));
     }

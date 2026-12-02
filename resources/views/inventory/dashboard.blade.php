@@ -12,6 +12,7 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.transactions.create', 'import') }}" class="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800">＋ Nhập kho</a>
             <a href="{{ route('admin.transactions.create', 'export') }}" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Xuất kho</a>
+            <a href="{{ route('admin.transactions.create', 'adjustment') }}" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">＋ Kiểm kê</a>
         </div>
     </div>
 

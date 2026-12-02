@@ -4,16 +4,25 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\SupplierRequest;
+use App\Http\Responses\LoadMoreResponse;
 use App\Models\Supplier;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
+        $suppliers = Supplier::withCount('inventoryTransactions')->orderBy('name')->paginate(20)->withQueryString();
+
+        if ($request->ajax()) {
+            return LoadMoreResponse::fromPaginator($suppliers, 'inventory.suppliers._rows', compact('suppliers'));
+        }
+
         return view('inventory.suppliers.index', [
-            'suppliers' => Supplier::withCount('inventoryTransactions')->orderBy('name')->paginate(20),
+            'suppliers' => $suppliers,
         ]);
     }
 

@@ -12,7 +12,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex min-h-16 items-center justify-between gap-6">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 font-semibold tracking-tight text-slate-900">
-                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-900 text-sm font-bold text-white">NT</span>
+                    <img src="{{ asset('images/logo-nam-tien.jpg') }}" alt="NAM TIEN - BENEFIT SHARING" width="40" height="40" decoding="async" class="h-10 w-10 shrink-0 rounded-lg bg-white object-contain ring-1 ring-slate-200">
                     <span class="hidden sm:inline">Kho vật tư <span class="text-slate-400">/</span> Nam Tiến</span>
                 </a>
                 <nav class="flex items-center gap-1 overflow-x-auto text-sm">
@@ -61,5 +61,77 @@
         @yield('content')
     </main>
     @stack('scripts')
+    <script>
+        document.querySelectorAll('[data-load-more]').forEach((control) => {
+            const target = document.getElementById(control.dataset.target);
+            const button = control.querySelector('[data-load-more-button]');
+            const countLabel = control.querySelector('[data-load-more-count]');
+            const endMessage = control.querySelector('[data-load-more-end]');
+            const errorMessage = control.querySelector('[data-load-more-error]');
+            let nextPageUrl = control.dataset.nextPageUrl;
+            let loadedCount = Number(control.dataset.loadedCount);
+            let totalCount = Number(control.dataset.totalCount);
+            let loading = false;
+
+            const updateCount = () => {
+                countLabel.textContent = `Đang hiển thị ${loadedCount} / ${totalCount} ${control.dataset.unit}`;
+                button.hidden = !nextPageUrl;
+                endMessage.hidden = Boolean(nextPageUrl);
+            };
+
+            button.addEventListener('click', async () => {
+                if (!nextPageUrl || loading) {
+                    return;
+                }
+
+                loading = true;
+                button.disabled = true;
+                button.textContent = 'Đang tải...';
+                errorMessage.hidden = true;
+
+                try {
+                    const response = await fetch(nextPageUrl, {
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Không thể tải dữ liệu (${response.status}).`);
+                    }
+
+                    const payload = await response.json();
+                    if (typeof payload.html !== 'string' || typeof payload.loaded_count !== 'number' || typeof payload.total_count !== 'number') {
+                        throw new Error('Phản hồi tải thêm không hợp lệ.');
+                    }
+
+                    const rows = document.createElement('template');
+                    rows.innerHTML = payload.html;
+                    target.append(rows.content);
+                    target.dispatchEvent(new CustomEvent('load-more:append'));
+
+                    loadedCount += payload.loaded_count;
+                    totalCount = payload.total_count;
+                    nextPageUrl = payload.next_page_url;
+                    control.dataset.loadedCount = String(loadedCount);
+                    control.dataset.totalCount = String(totalCount);
+                    control.dataset.nextPageUrl = nextPageUrl || '';
+                    updateCount();
+                } catch (error) {
+                    console.error('Load more request failed:', error);
+                    errorMessage.textContent = error.message;
+                    errorMessage.hidden = false;
+                } finally {
+                    loading = false;
+                    button.disabled = false;
+                    button.textContent = 'Xem thêm';
+                }
+            });
+
+            updateCount();
+        });
+    </script>
 </body>
 </html>

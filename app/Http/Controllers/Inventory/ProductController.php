@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Inventory;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\ProductRequest;
+use App\Http\Responses\LoadMoreResponse;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $products = Product::with('category')
             ->when($request->filled('q'), function ($query) use ($request) {
@@ -30,6 +31,10 @@ class ProductController extends Controller
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return LoadMoreResponse::fromPaginator($products, 'inventory.products._rows', compact('products'));
+        }
 
         return view('inventory.products.index', [
             'products' => $products,
@@ -75,16 +80,22 @@ class ProductController extends Controller
             ->with('success', 'Đã thêm vật tư vào danh mục kho.');
     }
 
-    public function show(Product $product): View
+    public function show(Request $request, Product $product): View|JsonResponse
     {
         $product->load('category');
+        $transactions = $product->transactionItems()
+            ->with('transaction.user')
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return LoadMoreResponse::fromPaginator($transactions, 'inventory.products._transaction_rows', compact('product', 'transactions'));
+        }
 
         return view('inventory.products.show', [
             'product' => $product,
-            'transactions' => $product->transactionItems()
-                ->with('transaction.user')
-                ->latest()
-                ->paginate(15),
+            'transactions' => $transactions,
         ]);
     }
 

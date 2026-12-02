@@ -42,43 +42,16 @@
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr><th class="px-5 py-3"><input id="select-all-products" type="checkbox" aria-label="Chọn tất cả vật tư trên trang" class="rounded border-slate-300 text-blue-800 focus:ring-blue-700"></th><th class="px-5 py-3">Ảnh</th><th class="px-5 py-3">Mã SN</th><th class="px-5 py-3">Vật tư</th><th class="px-5 py-3">Danh mục / Hãng</th><th class="px-5 py-3">Vị trí</th><th class="px-5 py-3 text-right">Tồn kho</th><th class="px-5 py-3">Trạng thái</th></tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($products as $product)
-                        @php($lowStock = (float) $product->stock_quantity <= (float) $product->min_stock_alert)
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-4"><input type="checkbox" name="product_ids[]" value="{{ $product->id }}" aria-label="Chọn vật tư {{ $product->sku }}" class="product-checkbox rounded border-slate-300 text-blue-800 focus:ring-blue-700"></td>
-                            <td class="px-5 py-4">
-                                @if ($product->image)
-                                    <img src="{{ '/storage/' . ltrim($product->image, '/') }}" alt="Ảnh {{ $product->name }}" class="h-12 w-12 rounded-lg border border-slate-200 bg-white object-contain">
-                                @else
-                                    <span class="grid h-12 w-12 place-items-center rounded-lg bg-slate-100 text-xs text-slate-400" aria-label="Chưa có ảnh">—</span>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4 font-mono text-xs font-semibold text-slate-700">{{ $product->sku }}</td>
-                            <td class="px-5 py-4">
-                                <a href="{{ route('admin.products.show', $product) }}" class="font-semibold text-blue-800 hover:underline">{{ $product->name }}</a>
-                                <p class="mt-1 text-xs text-slate-500">{{ $product->brand ?: 'Chưa xác định hãng' }}</p>
-                            </td>
-                            <td class="px-5 py-4 text-slate-600">{{ $product->category->name }}<span class="mt-1 block text-xs text-slate-400">{{ $product->brand ?: '—' }}</span></td>
-                            <td class="px-5 py-4 text-slate-600">{{ $product->location ?: '—' }}</td>
-                            <td class="px-5 py-4 text-right font-semibold text-slate-900">{{ number_format((float) $product->stock_quantity, 3) }} <span class="font-normal text-slate-500">{{ $product->unit }}</span></td>
-                            <td class="px-5 py-4">
-                                @if ($lowStock)
-                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Sắp hết hàng</span>
-                                @else
-                                    <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">Đủ tồn</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
+                <tbody id="products-list" class="divide-y divide-slate-100">
+                    @if ($products->isEmpty())
                         <tr><td colspan="8" class="px-5 py-12 text-center text-slate-500">Không tìm thấy vật tư phù hợp.</td></tr>
-                    @endforelse
+                    @else
+                        @include('inventory.products._rows', ['products' => $products])
+                    @endif
                 </tbody>
             </table>
         </div>
-        @if ($products->hasPages())
-            <div class="border-t border-slate-200 px-5 py-4">{{ $products->links() }}</div>
-        @endif
+        <x-load-more :paginator="$products" target="products-list" unit="vật tư" />
     </div>
     </form>
 @endsection
@@ -86,12 +59,13 @@
 @push('scripts')
     <script>
         (() => {
-            const checkboxes = Array.from(document.querySelectorAll('.product-checkbox'));
+            const checkboxList = document.getElementById('products-list');
             const selectAll = document.getElementById('select-all-products');
             const selectedCount = document.getElementById('selected-product-count');
             const exportButton = document.getElementById('product-export-button');
 
             const updateSelection = () => {
+                const checkboxes = Array.from(checkboxList.querySelectorAll('.product-checkbox'));
                 const count = checkboxes.filter((checkbox) => checkbox.checked).length;
                 selectedCount.textContent = count > 0 ? `(${count} vật tư)` : '';
                 selectedCount.classList.toggle('hidden', count === 0);
@@ -103,13 +77,18 @@
             };
 
             selectAll.addEventListener('change', () => {
-                checkboxes.forEach((checkbox) => {
+                checkboxList.querySelectorAll('.product-checkbox').forEach((checkbox) => {
                     checkbox.checked = selectAll.checked;
                 });
                 updateSelection();
             });
 
-            checkboxes.forEach((checkbox) => checkbox.addEventListener('change', updateSelection));
+            checkboxList.addEventListener('change', (event) => {
+                if (event.target.matches('.product-checkbox')) {
+                    updateSelection();
+                }
+            });
+            checkboxList.addEventListener('load-more:append', updateSelection);
             updateSelection();
         })();
     </script>

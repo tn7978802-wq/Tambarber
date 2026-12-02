@@ -30,8 +30,7 @@
         .import-document { color: #111827; font-family: Arial, sans-serif; font-size: 12px; }
         .company-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 20px; padding-bottom: 14px; border-bottom: 1px solid #111827; }
         .company-brand { display: flex; align-items: flex-start; gap: 12px; }
-        .company-mark { display: grid; width: 56px; height: 56px; flex: 0 0 56px; place-items: center; border: 2px solid #1e3a8a; color: #1e3a8a; font-size: 20px; font-weight: 700; }
-        .company-logo { width: 56px; height: 56px; flex: 0 0 56px; object-fit: contain; }
+        .company-logo { width: 56px; height: 56px; flex: 0 0 56px; object-fit: contain; object-position: center; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
         .company-name { margin: 0; color: #111827; font-size: 14px; line-height: 1.4; }
         .company-address { margin: 5px 0 0; font-size: 11px; }
         .document-date { max-width: 220px; text-align: right; font-style: italic; }
@@ -54,7 +53,7 @@
         .import-signature-note { margin-top: 3px; font-size: 11px; font-style: italic; }
         .import-document .editable { overflow-wrap: anywhere; }
         @media print {
-            .company-header, .counterparty-grid { break-inside: avoid; page-break-inside: avoid; }
+            .top, .company-brand, .company-header, .counterparty-grid { break-inside: avoid; page-break-inside: avoid; }
         }
         @page a4 { size: A4 portrait; margin: 14mm; }
         @page a5 { size: A5 portrait; margin: 10mm; }
@@ -65,7 +64,7 @@
             .sheet [data-placeholder]:empty::before { content: none !important; }
             .import-document { max-width: none; font-size: 10pt; line-height: 1.4; }
             .company-header { gap: 12px; padding-bottom: 10px; }
-            .company-mark, .company-logo { width: 46px; height: 46px; flex-basis: 46px; }
+            .company-logo { width: 46px; height: 46px; flex-basis: 46px; }
             .company-name { font-size: 11pt; }
             .company-address { font-size: 9pt; }
             .document-title { margin-top: 16px; font-size: 16pt; }
@@ -80,7 +79,7 @@
         @media print and (max-width: 148mm) {
             .import-document { font-size: 9pt; }
             .company-header { gap: 8px; }
-            .company-mark, .company-logo { width: 36px; height: 36px; flex-basis: 36px; }
+            .company-logo { width: 36px; height: 36px; flex-basis: 36px; }
             .company-brand { gap: 8px; }
             .company-name { font-size: 9pt; }
             .company-address, .document-date { font-size: 8pt; }
@@ -93,12 +92,13 @@
             .import-signatures { gap: 12px; margin-top: 24px; }
             .import-signature-title, .import-signature-note { font-size: 8pt; }
         }
-        @media (max-width: 600px) {
+        @media screen and (max-width: 600px) {
             body { padding: 14px; }
             .meta { grid-template-columns: 1fr; }
             .top { flex-direction: column; }
             .actions { justify-content: flex-start; }
             .counterparty-grid { grid-template-columns: 1fr; }
+            .company-brand { gap: 8px; }
         }
     </style>
 </head>
@@ -115,17 +115,12 @@
     @if ($transaction->type === 'import')
         @php
             $transactionDate = $transaction->transaction_date;
-            $companyLogoPath = public_path('images/company-logo.png');
             $supplier = $transaction->supplier;
         @endphp
         <main class="sheet import-document">
             <header class="company-header">
                 <div class="company-brand">
-                    @if (file_exists($companyLogoPath))
-                        <img src="/images/company-logo.png" alt="Logo công ty" class="company-logo">
-                    @else
-                        <span class="company-mark" aria-hidden="true">NT</span>
-                    @endif
+                    <img src="{{ asset('images/logo-nam-tien.jpg') }}" alt="NAM TIEN - BENEFIT SHARING" width="56" height="56" class="company-logo">
                     <div>
                         <h1 class="company-name editable">CÔNG TY TNHH PHÁT TRIỂN GIẢI PHÁP CÔNG NGHỆ NAM TIẾN</h1>
                         <p class="company-address editable">Địa chỉ: Số Nhà 17 Ngõ 50, Đường Kim Giang, Phường Khương Đình, Thành phố Hà Nội, Việt Nam</p>
@@ -205,9 +200,12 @@
     @else
         <main class="sheet">
             <header class="top">
-                <div>
-                    <h1 class="editable">Công Ty TNHH Nam Tiến</h1>
-                    <span class="muted editable">Hạ tầng mạng &amp; CCTV</span>
+                <div class="company-brand">
+                    <img src="{{ asset('images/logo-nam-tien.jpg') }}" alt="NAM TIEN - BENEFIT SHARING" width="56" height="56" class="company-logo">
+                    <div>
+                        <h1 class="editable company-name">CÔNG TY TNHH PHÁT TRIỂN GIẢI PHÁP CÔNG NGHỆ NAM TIẾN</h1>
+                        <span class="muted editable">Hạ tầng mạng &amp; CCTV</span>
+                    </div>
                 </div>
                 <div class="muted editable">Phiếu bàn giao vật tư</div>
             </header>

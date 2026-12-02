@@ -45,21 +45,15 @@
         <div class="overflow-x-auto">
             <table class="w-full min-w-[650px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-5 py-3">Phiếu</th><th class="px-5 py-3">Ngày</th><th class="px-5 py-3">Loại</th><th class="px-5 py-3">Số lượng</th><th class="px-5 py-3">Người thực hiện</th></tr></thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse ($transactions as $item)
-                        <tr>
-                            <td class="px-5 py-3"><a class="font-semibold text-blue-800 hover:underline" href="{{ route('admin.transactions.show', $item->transaction) }}">{{ $item->transaction->transaction_code }}</a></td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->transaction->transaction_date->format('d/m/Y H:i') }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ ['import' => 'Nhập kho', 'export' => 'Xuất kho', 'adjustment' => 'Kiểm kê'][$item->transaction->type] }}</td>
-                            <td class="px-5 py-3 font-semibold {{ $item->transaction->type === 'import' ? 'text-emerald-700' : ($item->transaction->type === 'export' ? 'text-blue-800' : 'text-amber-700') }}">{{ $item->transaction->type === 'export' ? '-' : ($item->transaction->type === 'import' ? '+' : '') }}{{ number_format((float) $item->quantity, 3) }} {{ $product->unit }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->transaction->user?->fullname ?? '—' }}</td>
-                        </tr>
-                    @empty
+                <tbody id="product-transactions-list" class="divide-y divide-slate-100">
+                    @if ($transactions->isEmpty())
                         <tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Vật tư chưa có giao dịch.</td></tr>
-                    @endforelse
+                    @else
+                        @include('inventory.products._transaction_rows', ['transactions' => $transactions, 'product' => $product])
+                    @endif
                 </tbody>
             </table>
         </div>
-        @if ($transactions->hasPages())<div class="border-t border-slate-200 px-5 py-4">{{ $transactions->links() }}</div>@endif
+        <x-load-more :paginator="$transactions" target="product-transactions-list" unit="giao dịch" />
     </section>
 @endsection

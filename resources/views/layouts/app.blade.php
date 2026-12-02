@@ -10,8 +10,9 @@
 <body class="min-h-screen bg-slate-100 font-sans text-slate-900 antialiased">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="font-semibold tracking-tight text-slate-900">
-                Kho vật tư hạ tầng mạng &amp; CCTV
+            <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-3 font-semibold tracking-tight text-slate-900">
+                <img src="{{ asset('images/logo-nam-tien.jpg') }}" alt="NAM TIEN - BENEFIT SHARING" width="40" height="40" decoding="async" class="h-10 w-10 shrink-0 rounded-lg bg-white object-contain ring-1 ring-slate-200">
+                <span>Kho vật tư hạ tầng mạng &amp; CCTV</span>
             </a>
             <nav class="flex items-center gap-4 text-sm">
                 @auth

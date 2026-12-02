@@ -44,6 +44,12 @@ Mọi tài khoản đang hoạt động có thể tự cập nhật tên, email 
 điều chỉnh nội dung tạm thời trên trình duyệt trước khi in; các thay đổi này không
 ghi vào dữ liệu kho.
 
+Logo công ty dùng chung tại `public/images/logo-nam-tien.jpg`, hiển thị trong header
+web và trên các mẫu in phiếu nhập, xuất, kiểm kê ở khổ A4/A5.
+
+Các danh sách phân trang dùng nút **Xem thêm**; yêu cầu tiếp theo giữ nguyên tham số
+tìm kiếm/lọc và chỉ trả về phần tử danh sách cần nối thêm.
+
 ## Mô hình dữ liệu
 
 - `categories`, `products`: danh mục, SKU/barcode, hãng, đơn vị, vị trí và định mức.
